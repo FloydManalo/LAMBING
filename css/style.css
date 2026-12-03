@@ -233,27 +233,37 @@ nav.nav-hidden {
   color: #fff;
   padding: clamp(112px, 15svh, 170px) clamp(16px, 4vw, 64px) clamp(52px, 6svh, 70px);
   overflow: hidden;
-  /* Zoom pivots on the dome crown so the curve stays anchored to the top */
-  transform-origin: 50% 4%;
+  /* Zoom pivots on the dome crown (same point the gradient is centered on) */
+  transform-origin: 50% 0%;
   isolation: isolate;
-  /* Multi-ring dome painted directly on .hero: terracotta crown -> larger dark sienna band
-     -> amber halo -> solid white bottom & corners. */
   background:
-    linear-gradient(to bottom, transparent 62%, #ffffff 75%),
+    /* Layer 1: wide, light crown glow behind the headline */
     radial-gradient(
-      ellipse 78% 64% at 50% 4%,
-      #c9470c 0%,
-      #a32f05 14%,
-      #6b1801 28%,
-      #581100 44%,
-      #7a1e02 56%,
-      #c8460b 69%,
-      #f08d49 78%,
-      #fbc197 85%,
-      #ffe8d6 91%,
-      #ffffff 97%,
+      ellipse 62vw min(24vw, 40svh) at 50% 0%,
+      rgba(238, 106, 20, 0.9) 0%,
+      rgba(238, 106, 20, 0.5) 45%,
+      rgba(238, 106, 20, 0) 100%
+    ),
+
+    /* Layer 2: the dome, with a tighter fade so the edge is sharper */
+    radial-gradient(
+      ellipse 88vw min(64vw, 100svh) at 50% 0%,
+      #d1490c 0%,
+      #ab3105 15%,
+      #681601 29%,
+      #520f00 41%,
+      #520f00 54%,
+      #7c1e02 60%,
+      #cf480c 66%,
+      #f28942 73%,
+      #f28942 75%,
+      #fcbe92 81%,
+      #ffe7d4 87%,
+      #ffffff 93%,
       #ffffff 100%
     ),
+
+    /* Layer 3: fallback color */
     #ffffff;
 }
 
@@ -268,8 +278,9 @@ nav.nav-hidden {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 180px 180px;
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 74%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 74%);
+  /* Grain fades along the dome's curve instead of a flat line */
+  mask-image: radial-gradient(ellipse 88vw min(64vw, 100svh) at 50% 0%, #000 55%, transparent 97%);
+  -webkit-mask-image: radial-gradient(ellipse 88vw min(64vw, 100svh) at 50% 0%, #000 55%, transparent 97%);
 }
 
 .hero-copy {
