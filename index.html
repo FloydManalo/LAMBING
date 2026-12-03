@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAMBING: Learning AI for Medical Benefits, Innovation, and Nurturing Guidance</title>
+  <link rel="icon" href="assets/icons/favicon.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="cursor-glass" aria-hidden="true"></div>
+
+  <nav aria-label="Primary navigation">
+    <div class="nav-dock">
+      <a class="nav-brand" href="#home">LAMBING</a>
+      <div class="nav-menu">
+        <a href="#about">The Initiative</a>
+        <a href="#ai-hub">AI Health Hub</a>
+        <a href="#process">Responsible AI</a>
+        <a href="#how">How It Works</a>
+        <a href="#advantages">Clinical Impact</a>
+        <a href="#contact">R&amp;D Desk</a>
+      </div>
+      <a class="nav-cta" href="#ai-hub">Explore Systems</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero + Scroll Tunnel + Initiative Ring -->
+    <div class="hero-stage" id="heroStage">
+      <div class="hero-sticky">
+        <section class="hero" id="home">
+          <div class="hero-copy">
+            <h1><span>LAMBING+ Beyond</span> <span>Human Care.</span></h1>
+            <p>An interactive guide to 10 verified healthcare AI systems.</p>
+            <div class="hero-cta">
+              <a class="hero-btn solid" href="#ai-hub">Get Started</a>
+              <a class="hero-btn ghost" href="#how">How It Works</a>
+            </div>
+          </div>
+
+          <!-- 3-phone showcase: each phone opens its R&D profile modal via data-sys -->
+          <div class="hero-phones" id="heroPhones">
+            <div class="hp left" data-sys="0" role="button" tabindex="0" aria-label="Open Aidoc R&amp;D profile">
+              <div class="hp-screen hp-light"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-title">Aidoc</div>
+                <div class="hp-seg"><span>New</span><span class="on">Viewed</span></div>
+                <div class="hp-day">Friday, July 17</div>
+                <div class="hp-card"><span class="hp-tag">URGENT</span><h4>Emergency stroke triage</h4><small>In your inbox</small></div>
+                <div class="hp-card or"><span class="hp-tag w">MEDICAL STATUS</span><h4>Emergency stroke</h4><small>Reviewed 2 mins ago</small></div>
+                <div class="hp-note"><b>Medical status</b><p>Review pending</p></div>
+                <div class="hp-dock"><i class="a"></i><i></i><i></i><i></i><i></i></div>
+              </div></div>
+            </div>
+
+            <div class="hp mid" data-sys="4" role="button" tabindex="0" aria-label="Open Heartflow R&amp;D profile">
+              <div class="hp-screen hp-dark"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-name">Heartflow<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg></div>
+                <div class="hp-cap">3D Coronary Heart Modeling</div>
+                <svg class="hp-heart" viewBox="0 0 200 190" aria-hidden="true">
+                  <path d="M100 178C40 130 8 96 12 58 16 26 52 10 80 28c10 6 16 14 20 22 4-8 10-16 20-22 28-18 64-2 68 30 4 38-28 72-88 120z" fill="#ff5a1f"/>
+                </svg>
+                <div class="hp-well">Wellness</div>
+                <svg viewBox="0 0 220 60" class="hp-chart" aria-hidden="true">
+                  <polyline points="0,40 30,30 60,38 90,18 120,34 150,24 180,16 220,30" fill="none" stroke="#f58a3c" stroke-width="2"/>
+                  <polyline points="0,50 220,50" stroke="#333" stroke-width="1"/>
+                </svg>
+                <div class="hp-stats">
+                  <div class="hp-stat"><small>Very Good</small><br><b>75</b> <small>/ 100</small></div>
+                  <div class="hp-stat"><small>Moderate</small><br><b>075</b> <small>/ 100</small></div>
+                </div>
+                <div class="hp-dock"><i class="a"></i><i></i><i></i><i></i><i></i></div>
+              </div></div>
+            </div>
+
+            <div class="hp right" data-sys="9" role="button" tabindex="0" aria-label="Open Abridge R&amp;D profile">
+              <div class="hp-screen hp-peach"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-title">Abridge</div>
+                <div class="hp-big">Clinical voice summarizing</div>
+                <div class="hp-q">Just a quick fast question: what is your next step?</div>
+                <div class="hp-note"><b>Medical notes</b><p>Patient communities medical and unresolved questions. Discussions with a consultant who notes, wrote and used for consensus without expert reply.</p></div>
+                <div class="hp-note"><b>Medical assessment</b><p>Reasonable advice and many solutions are done, and well documented. Mild and monitor.</p></div>
+                <div class="hp-wave"></div>
+                <div class="hp-rec">Very good</div>
+              </div></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="black-veil" id="blackVeil" aria-hidden="true"></div>
+        <canvas id="ring-canvas" aria-hidden="true"></canvas>
+
+        <div class="ring-box" id="about">
+          <svg id="ring" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
+          <div class="ring-c" id="ringCenter">
+            <span class="mono">The Initiative</span>
+            <h2>Behind the technology<br>helping doctors care.</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Initiative Narrative & Key Metrics -->
+    <section class="black" id="initiative-copy">
+      <div class="wrap narrow">
+        <p>Artificial intelligence is already part of everyday hospital care. Right now, doctors use AI tools to catch strokes in minutes, spot early signs of cancer, and handle tedious medical paperwork so they can actually focus on the person sitting in front of them. The tricky part is that almost everything written about medical AI online sounds like a dense computer science textbook, making it tough for regular people to follow.</p>
+        <p>That is why we built LAMBING. We take 10 real medical AI tools used in clinics today and explain them the way a classmate or friend would, using clear, everyday words. Whether you are a student exploring healthcare tech or a patient who simply wants to know what is behind modern medicine, you can quickly see what each tool does, how it helps care teams, and what limits still require a real doctor's judgment.</p>
+        <p><strong style="color:#fff">AI assists. Doctors still decide.</strong></p>
+        <div class="metrics">
+          <div><b>10</b>Verified clinical AI tools</div>
+          <div><b>04</b>Healthcare domains</div>
+          <div><b>100%</b>Physician-led decisions</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Health Hub Constellation (All 10 Researched Tools) -->
+    <section class="fly" id="ai-hub">
+      <div class="stick">
+        <div class="hub-field" id="hubField" aria-label="10 researched medical AI systems"></div>
+        <div class="fly-t">
+          <h2>Explore all ten<br>clinical AI<br>platforms</h2>
+          <p>Hover any system to preview its role, or click to read its complete R&amp;D profile.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Responsible AI Curve -->
+    <section class="black glow" id="process">
+      <div class="wrap">
+        <h2>Responsible AI, human doctors</h2>
+        <svg viewBox="0 0 960 450" class="curve-svg" role="img" aria-label="Three governance pillars along a rising line">
+          <defs>
+            <linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#ff4a1c"/>
+              <stop offset="0.55" stop-color="#ff8a3d"/>
+              <stop offset="1" stop-color="#ffd08a"/>
+            </linearGradient>
+          </defs>
+          <path id="curve" d="M52 368C272 368 298 102 496 168S768 332 908 58" fill="none" stroke="url(#g)" stroke-width="3.5" stroke-linecap="round"/>
+          <g fill="#fff">
+            <circle cx="52" cy="368" r="13" fill="#ff4a1c" opacity="0.22"/>
+            <circle cx="52" cy="368" r="6" fill="#ff4a1c"/>
+            <text x="52" y="406" font-weight="600">Clinical speed</text>
+            <text x="52" y="428" font-size="14" fill="#a8a8b2">Earlier detection and triage of urgent cases</text>
+
+            <circle cx="496" cy="168" r="13" fill="#fff" opacity="0.16"/>
+            <circle cx="496" cy="168" r="6" fill="#fff"/>
+            <text x="516" y="138" font-weight="600">Human connection</text>
+            <text x="516" y="160" font-size="14" fill="#a8a8b2">Less paperwork, more time listening to patients</text>
+
+            <circle cx="908" cy="58" r="13" fill="#ffd08a" opacity="0.24"/>
+            <circle cx="908" cy="58" r="6" fill="#ffd08a"/>
+            <g text-anchor="end">
+              <text x="888" y="34" font-weight="600">Mandatory physician verification</text>
+              <text x="888" y="56" font-size="14" fill="#a8a8b2">Licensed doctors always review and confirm AI results</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Interactive Tablet Bento Showcase -->
+    <section class="show" id="showcase">
+      <div class="wrap">
+        <h2>A clearer picture of how AI supports healthcare</h2>
+        <div class="tablet" id="tablet">
+          <div id="panel" class="screen"></div>
+        </div>
+        <div class="pills" role="tablist" aria-label="Portal views"></div>
+        <p class="sub">From emergency scans and heart checks to early disease screening and visit notes, every tool is backed by a licensed doctor.</p>
+      </div>
+    </section>
+
+    <!-- 4-Step Clinical Workflow -->
+    <section class="how" id="how">
+      <div class="wrap">
+        <i class="vl tall"></i>
+        <p class="mono lab">How clinical AI works</p>
+        <h2 class="c">Smart tools in the clinic, real doctors in charge</h2>
+        <i class="vl"></i>
+
+        <article class="step">
+          <h3>1. Doctors gather medical data</h3>
+          <p class="sub">It all begins with a routine visit, whether that means a medical scan, a heart check, a skin photo, or a chat with your doctor.</p>
+          <div class="stage">
+            <span class="badge">1</span><i class="dash"></i>
+            <div class="scr" data-s="1" tabindex="0" role="button" aria-label="Step 1: Doctors gather medical data"></div>
+            <i class="dash"></i><span class="badge">1</span>
+          </div>
+          <p class="cap">Hover or tap a card to inspect each step.</p>
+          <i class="vl"></i>
+        </article>
+
+        <article class="step">
+          <h3>2. AI scans for key patterns</h3>
+          <p class="sub">Think of AI as a fast assistant that double-checks results for urgent warning signs and helps organize patient notes behind the scenes.</p>
+          <div class="stage">
+            <span class="badge">2</span><i class="dash"></i>
+            <div class="scr" data-s="2" tabindex="0" role="button" aria-label="Step 2: AI scans for key patterns"></div>
+            <i class="dash"></i><span class="badge">2</span>
+          </div>
+          <p class="cap">Each of our 10 researched tools is trained for one specific clinical job.</p>
+          <i class="vl"></i>
+        </article>
+
+        <article class="step">
+          <h3>3. A licensed doctor verifies everything</h3>
+          <p class="sub">AI cannot diagnose patients by itself. A doctor carefully reviews every AI suggestion alongside your symptoms, exam, and lab work.</p>
+          <div class="stage">
+            <span class="badge">3</span><i class="dash"></i>
+            <div class="scr" data-s="3" tabindex="0" role="button" aria-label="Step 3: A licensed doctor verifies everything"></div>
+            <i class="dash"></i><span class="badge">3</span>
+          </div>
+          <p class="cap">100% of our 10 researched platforms require human physician sign-off.</p>
+          <i class="vl"></i>
+        </article>
+
+        <article class="step">
+          <h3>4. Faster, safer patient care</h3>
+          <p class="sub">Critical patients receive care sooner, high-risk cases reach specialists without long delays, and doctors have more time to focus on people instead of paperwork.</p>
+          <div class="stage">
+            <span class="badge">4</span><i class="dash"></i>
+            <div class="scr" data-s="4" tabindex="0" role="button" aria-label="Step 4: Faster, safer patient care"></div>
+            <i class="dash"></i><span class="badge">4</span>
+          </div>
+          <p class="cap">Technology handles the heavy screening so doctors focus on people.</p>
+          <i class="vl"></i>
+        </article>
+      </div>
+    </section>
+
+    <!-- Clinical Benefits & Shared Limitations -->
+    <section class="adv" id="advantages">
+      <div class="wrap">
+        <h2 class="c">How AI helps doctors care for patients</h2>
+        <p class="sub adv-intro">Built from our research on 10 real medical AI systems, showing how smart tools read scans, heartbeats, and visit conversations to help doctors spot urgent cases first.</p>
+
+        <div class="adv-stage" id="advStage">
+          <div class="adv-tabs" role="tablist" aria-label="Clinical benefits of AI">
+            <button type="button" class="adv-tab on" data-adv="0" role="tab" aria-selected="true">
+              <span class="mono">01</span>
+              <strong>Urgent cases are found sooner</strong>
+            </button>
+            <button type="button" class="adv-tab" data-adv="1" role="tab" aria-selected="false">
+              <span class="mono">02</span>
+              <strong>Disease signs are caught earlier</strong>
+            </button>
+            <button type="button" class="adv-tab" data-adv="2" role="tab" aria-selected="false">
+              <span class="mono">03</span>
+              <strong>Less paperwork, more listening</strong>
+            </button>
+            <button type="button" class="adv-tab" data-adv="3" role="tab" aria-selected="false">
+              <span class="mono">04</span>
+              <strong>Shorter waits for specialist checks</strong>
+            </button>
+            <button type="button" class="adv-tab" data-adv="4" role="tab" aria-selected="false">
+              <span class="mono">05</span>
+              <strong>Routine check-ups tell more</strong>
+            </button>
+            <button type="button" class="adv-tab lim" data-adv="5" role="tab" aria-selected="false">
+              <span class="mono">!</span>
+              <strong>Shared limitations across all 10 tools</strong>
+            </button>
+          </div>
+
+          <div class="adv-viewer" id="advViewer" aria-live="polite">
+            <figure class="adv-photo">
+              <img class="adv-pic" src="assets/images/adv-urgent-photo.jpg" alt="A tablet, stethoscope, and blood pressure equipment on a medical workstation">
+              <figcaption class="adv-photo-credit">
+                <a href="https://i.pinimg.com/736x/fa/6a/63/fa6a6383b56b8de7c374b3b665b88eff.jpg" target="_blank" rel="noopener noreferrer">Pinterest-hosted image · original source/photographer unknown</a>
+              </figcaption>
+            </figure>
+            <div class="adv-body">
+              <h3>Urgent cases are found sooner</h3>
+              <p>AI checks scans for emergencies like stroke, brain aneurysms, and fractures and alerts care teams right away so critical patients are seen first.</p>
+              <p class="ex">Researched tools: <a href="#ai-hub">Aidoc, Gleamer</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- R&D Contact & Feedback Desk -->
+    <section class="wrap" id="contact">
+      <h2 class="c">Project &amp; R&amp;D desk</h2>
+      <div class="contact">
+        <ul class="desk">
+          <li><span>Course &amp; Track</span><b>CC 100 · Category 9: AI-Powered Healthcare Systems</b></li>
+          <li><span>Developers</span><b>1st-Year BS Computer Science · BatStateU – Alangilan</b></li>
+          <li><span>Research Scope</span><b>10 Verified Clinical AI Platforms · Official Documentation</b></li>
+        </ul>
+        <form id="inquiry">
+          <label for="n">Full name</label>
+          <input id="n" required>
+          <label for="e">Email address</label>
+          <input id="e" type="email" placeholder="26-00001@g.batstate-u.edu.ph" required>
+          <label for="m">Question about our medical AI research</label>
+          <textarea id="m" rows="4" required></textarea>
+          <button class="btn" type="submit">Send feedback</button>
+          <output aria-live="polite"></output>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="big" aria-hidden="true">lambing</p>
+    <p>LAMBING · CC 100 Final Project · Educational medical AI literacy only. It does not replace professional medical advice.</p>
+  </footer>
+
+  <!-- Full R&D Research Modal for Constellation Cards -->
+  <dialog id="modal" aria-labelledby="mTitle">
+    <div class="m-box">
+      <div class="m-top">
+        <div>
+          <span class="mono" id="mDom"></span>
+          <h3 id="mTitle"></h3>
+        </div>
+        <button type="button" class="m-x" id="mClose" aria-label="Close">✕</button>
+      </div>
+      <div class="m-body" id="mBody"></div>
+    </div>
+  </dialog>
+
+  <script src="js/main.js"></script>
+  <script src="js/chatbot.js"></script>
+</body>
+</html>
