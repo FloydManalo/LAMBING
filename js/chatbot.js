@@ -15,7 +15,7 @@
   const cfg = {
     title: "LAMBING AI",
     greeting:
-      "Hi! I'm LAMBING AI. I can help you understand basic first aid and what to do during common emergencies. What's happening?",
+      "Hi, I'm LAMBING AI. How can I help with first aid?",
     placeholder: "Describe what happened...",
     accent: "#FF4A1C",
     ...(window.LAMBING_CHAT || {})
@@ -774,6 +774,14 @@
       box-shadow: 0 6px 20px #0004;
     }
 
+    .lbc-toggle.detached {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 10001;
+      margin-left: 0;
+    }
+
     .lbc-win {
       position: absolute;
       right: 0;
@@ -906,10 +914,178 @@
 
     @media(max-width: 480px) {
       .lbc { right: 12px; bottom: 12px; }
+      .lbc-toggle.detached { right: 12px; bottom: 12px; }
       .lbc-win {
         width: calc(100vw - 24px);
         height: 70dvh;
       }
+    }
+
+    .lbc.embedded {
+      position: relative;
+      inset: auto;
+      z-index: auto;
+      width: 100%;
+      height: 100%;
+    }
+
+    .lbc.embedded .lbc-x {
+      display: none;
+    }
+
+    .lbc.embedded .lbc-win {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      border: 1px solid #ece9e4;
+      border-radius: 16px;
+      box-shadow: none;
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .lbc.embedded .lbc-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid #efeeeb;
+      background: #fff;
+      color: #292825;
+    }
+
+    .lbc.embedded .lbc-head small {
+      color: #85837e;
+    }
+
+    .lbc.embedded .lbc-win.welcome {
+      justify-content: center;
+    }
+
+    .lbc.embedded .lbc-win.welcome .lbc-head {
+      display: none;
+    }
+
+    .lbc.embedded .lbc-log {
+      order: 1;
+      padding: 20px 24px;
+      background: #fff;
+    }
+
+    .lbc.embedded .lbc-log.welcome {
+      flex: 0 0 auto;
+      margin-bottom: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lbc.embedded .lbc-msg.bot {
+      max-width: min(100%, 680px);
+      padding: 6px 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #363532;
+    }
+
+    .lbc.embedded .lbc-log.welcome .lbc-msg.bot {
+      align-self: center;
+      max-width: 34ch;
+      padding: 0;
+      color: #292825;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 3vw, 40px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .lbc.embedded .lbc-log.welcome .lbc-brand {
+      color: ${cfg.accent};
+    }
+
+    .lbc.embedded .lbc-msg.user {
+      border-radius: 18px 18px 4px 18px;
+      background: #f2f1ef;
+      color: #2b2b2b;
+    }
+
+    .lbc-suggestions {
+      display: none;
+    }
+
+    .lbc.embedded .lbc-suggestions:not([hidden]) {
+      display: flex;
+      order: 3;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: min(calc(100% - 40px), 680px);
+      margin: 0 auto 12px;
+    }
+
+    .lbc-suggestion {
+      border: 1px solid #e6e3df;
+      border-radius: 999px;
+      padding: 7px 12px;
+      background: #fff;
+      color: #4c4a45;
+      font: 500 12px/1.2 Inter, system-ui, sans-serif;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lbc-suggestion:hover {
+      border-color: #d6d2cb;
+      background: #f7f6f3;
+    }
+
+    .lbc.embedded .lbc-note {
+      order: 4;
+      padding: 10px 16px 2px;
+      border: 0;
+      background: #fff;
+      color: #85837e;
+      font-size: 10px;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .lbc.embedded .lbc-form {
+      order: 2;
+      width: min(calc(100% - 40px), 680px);
+      margin: 0 auto 16px;
+      padding: 8px;
+      border: 1px solid #d9d7d2;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 4px 18px #0000000a;
+    }
+
+    .lbc.embedded .lbc-form:focus-within {
+      border-color: #aaa7a0;
+      box-shadow: 0 0 0 2px #28272512;
+    }
+
+    .lbc.embedded .lbc-in {
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    .lbc.embedded .lbc-in:focus {
+      border-color: transparent;
+    }
+
+    .lbc.embedded .lbc-send {
+      border-radius: 12px;
+      background: #282725;
     }
 
     @media(prefers-reduced-motion: reduce) {
@@ -959,6 +1135,20 @@
   log.setAttribute("role", "log");
   log.setAttribute("aria-live", "polite");
 
+  const suggestions = el("div", "lbc-suggestions");
+  suggestions.setAttribute("role", "group");
+  suggestions.setAttribute("aria-label", "Suggested first-aid questions");
+  [
+    ["Burns", "What should I do for a minor burn?"],
+    ["Cuts", "How should I care for a small cut?"],
+    ["Choking", "What should I do if someone is choking?"]
+  ].forEach(([label, prompt]) => {
+    const button = el("button", "lbc-suggestion", label);
+    button.type = "button";
+    button.dataset.prompt = prompt;
+    suggestions.appendChild(button);
+  });
+
   const note = el(
     "div",
     "lbc-note",
@@ -979,7 +1169,7 @@
   send.type = "submit";
 
   form.append(input, send);
-  win.append(head, log, note, form);
+  win.append(head, log, note, form, suggestions);
 
   const toggle = el("button", "lbc-toggle", "Chat with our AI");
   toggle.type = "button";
@@ -994,13 +1184,31 @@
   ========================================== */
 
   function addMsg(who, message) {
+    const isWelcome = log.children.length === 0 && who === "bot";
     const msg = el("div", "lbc-msg " + who, message);
+
+    if (isWelcome) {
+      const brand = "LAMBING AI";
+      const brandStart = message.indexOf(brand);
+
+      if (brandStart !== -1) {
+        msg.replaceChildren(
+          document.createTextNode(message.slice(0, brandStart)),
+          el("span", "lbc-brand", brand),
+          document.createTextNode(message.slice(brandStart + brand.length))
+        );
+      }
+    }
+
     log.appendChild(msg);
+    log.classList.toggle("welcome", isWelcome);
+    win.classList.toggle("welcome", isWelcome);
+    if (who === "user") suggestions.hidden = true;
     log.scrollTop = log.scrollHeight;
     return msg;
   }
 
-  function setOpen(open) {
+  function setOpen(open, focus = true) {
     root.classList.toggle("open", open);
     toggle.setAttribute("aria-expanded", String(open));
     toggle.textContent = open ? "Hide chat" : "Chat with our AI";
@@ -1010,9 +1218,37 @@
         addMsg("bot", cfg.greeting);
       }
 
-      input.focus();
+      if (root.classList.contains("embedded") && log.classList.contains("welcome")) {
+        suggestions.hidden = false;
+      }
+
+      if (focus) input.focus();
     }
   }
+
+  window.LAMBING_CHAT_UI = {
+    mountInline(host) {
+      if (!(host instanceof HTMLElement)) {
+        throw new TypeError("A chat host element is required.");
+      }
+
+      root.classList.add("embedded");
+      host.appendChild(root);
+      document.body.appendChild(toggle);
+      toggle.classList.add("detached");
+      setOpen(true, false);
+      toggle.textContent = "Chat with our AI";
+    },
+    unmount() {
+      if (!root.classList.contains("embedded")) return;
+
+      setOpen(false, false);
+      root.classList.remove("embedded");
+      toggle.classList.remove("detached");
+      root.appendChild(toggle);
+      document.body.appendChild(root);
+    }
+  };
 
   /* ==========================================
   7. MESSAGE SUBMISSION
@@ -1059,11 +1295,24 @@
     }, 350);
   });
 
+  suggestions.addEventListener("click", function (event) {
+    const button = event.target.closest(".lbc-suggestion");
+    if (!button) return;
+
+    input.value = button.dataset.prompt;
+    input.focus();
+  });
+
   /* ==========================================
   8. EVENT LISTENERS
   ========================================== */
 
   toggle.addEventListener("click", function () {
+    if (root.classList.contains("embedded")) {
+      input.focus();
+      return;
+    }
+
     setOpen(!root.classList.contains("open"));
   });
 
@@ -1073,7 +1322,11 @@
   });
 
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape" && root.classList.contains("open")) {
+    if (
+      event.key === "Escape" &&
+      root.classList.contains("open") &&
+      !root.classList.contains("embedded")
+    ) {
       setOpen(false);
       toggle.focus();
     }

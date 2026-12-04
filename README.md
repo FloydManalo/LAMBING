@@ -14,7 +14,7 @@ Artificial intelligence is already helping hospitals spot illnesses earlier, han
 
 ## Key Features
 * **Smooth Scroll Intro:** Full-screen scroll animation introducing the project mission.
-* **Interactive Preview Tablet:** Clickable dashboard tabs covering the project overview, AI tools, health tips, and research team.
+* **Interactive Preview Tablet:** Clickable dashboard tabs with an overview, healthcare AI infographic, first-aid chat, a five-question quiz on 10 clinical AI tools, and the full project R&D desk.
 * **4-Step Hospital Workflow:** Interactive cards showing the real path from hospital scan to doctor sign-off:
   1. **Capture:** Medical devices collect scans, heart sounds, or photos.
   2. **Highlight:** Specialized AI flags important patterns for the doctor.

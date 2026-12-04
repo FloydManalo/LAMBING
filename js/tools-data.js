@@ -198,9 +198,3 @@ grid.addEventListener('click', e => {
 
 modal.querySelector('.close').onclick = () => modal.close();
 modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
-
-document.getElementById('inquiry')?.addEventListener('submit', e => {
-  e.preventDefault();
-  e.target.querySelector('output').textContent = 'Thank you! Your feedback has been recorded for our CC 100 R&D team.';
-  e.target.reset();
-});

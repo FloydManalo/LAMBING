@@ -8,6 +8,51 @@ const blackVeil = document.getElementById('blackVeil');
 const ringCanvas = document.getElementById('ring-canvas');
 const rCtx = ringCanvas ? ringCanvas.getContext('2d', { alpha: true }) : null;
 
+let heroPointerX = 50;
+let heroPointerY = 18;
+let heroGlowX = 50;
+let heroGlowY = 18;
+let heroGlowRunning = false;
+
+function updateHeroGlow() {
+  heroGlowX += (heroPointerX - heroGlowX) * 0.045;
+  heroGlowY += (heroPointerY - heroGlowY) * 0.045;
+
+  if (heroEl) {
+    heroEl.style.setProperty('--glow-x', `${heroGlowX.toFixed(2)}%`);
+    heroEl.style.setProperty('--glow-y', `${heroGlowY.toFixed(2)}%`);
+  }
+
+  if (Math.abs(heroPointerX - heroGlowX) + Math.abs(heroPointerY - heroGlowY) > 0.05) {
+    requestAnimationFrame(updateHeroGlow);
+  } else {
+    heroGlowRunning = false;
+  }
+}
+
+function startHeroGlow() {
+  if (!heroGlowRunning) {
+    heroGlowRunning = true;
+    requestAnimationFrame(updateHeroGlow);
+  }
+}
+
+if (heroEl && !still) {
+  heroEl.addEventListener('pointermove', event => {
+    if (event.pointerType === 'touch') return;
+    const rect = heroEl.getBoundingClientRect();
+    heroPointerX = 50 + ((event.clientX - rect.left) / rect.width - 0.5) * 28;
+    heroPointerY = 18 + ((event.clientY - rect.top) / rect.height) * 24;
+    startHeroGlow();
+  });
+
+  heroEl.addEventListener('pointerleave', () => {
+    heroPointerX = 50;
+    heroPointerY = 18;
+    startHeroGlow();
+  });
+}
+
 const cols = ['#ff4a1c', '#ffd08a', '#2fe0b0', '#a78bfa', '#ffffff'];
 const streakCols = ['#2fe0b0', '#ffd08a', '#e879f9', '#ff6a1a', '#67e8f9', '#fde047'];
 
@@ -443,7 +488,7 @@ function openSystemModal(index) {
 
 if (modal) {
   document.addEventListener('click', e => {
-    const node = e.target.closest('.hub-node, .sys-card, .exp-pill, .hp');
+    const node = e.target.closest('.hub-node, .exp-pill, .hp');
     if (!node || node.dataset.sys === undefined) return;
     e.preventDefault();
     openSystemModal(Number(node.dataset.sys));
@@ -468,10 +513,10 @@ for (let i = 0; i < 60; i++) {
 }
 
 const legend = [
-  ['Imaging', 3, 'imaging'],
-  ['Heart', 3, 'heart'],
+  ['Medical imaging', 3, 'imaging'],
+  ['Heart care', 3, 'heart'],
   ['Screening', 3, 'screening'],
-  ['Assistant', 1, 'workflow']
+  ['Clinical assistant', 1, 'workflow']
 ].map(([n, c, k]) => `<span><i style="background:${CAT[k]}"></i>${n} ${c}</span>`).join('');
 
 const card = (cls, inner, img = '') =>
@@ -720,245 +765,283 @@ function renderLiteracyTopic(topic) {
   `;
 }
 
-const RESEARCHERS = [
+const QUIZ_QUESTIONS = [
   {
-    name: 'Francis Floyd G. Manalo',
-    initials: 'FM',
-    role: 'BSCS 1st Year · Lead Developer, Slide Deck & Documentation',
-    bio: 'Leads overall development, organizes project documentation, and prepares the CC 100 presentation deck for LAMBING at Batangas State University - Alangilan.'
+    prompt: 'Which tool flags urgent stroke and aneurysm findings on medical scans?',
+    answer: 'Aidoc',
+    options: ['Aidoc', 'Abridge', 'Eko SENSORA', 'LumineticsCore'],
+    explanation: 'Aidoc analyzes medical scans and alerts care teams to urgent findings.'
   },
   {
-    name: 'Jesus Karol M. Rombano',
-    initials: 'JR',
-    role: 'BSCS 1st Year · Full-Stack & UI/UX',
-    bio: 'Builds end-to-end site functionality and shapes the user experience, ensuring smooth navigation across all interactive health literacy modules.'
+    prompt: 'Which tool checks chest X-rays and mammograms for early cancer signs?',
+    answer: 'Lunit',
+    options: ['Lunit', 'Gleamer', 'Ibex', 'Abridge'],
+    explanation: 'Lunit analyzes medical images, including chest X-rays and mammograms.'
   },
   {
-    name: 'Yerahmiel M. De Roxas',
-    initials: 'YD',
-    role: 'BSCS 1st Year · Front-End & Designer',
-    bio: 'Designs the visual layout, typography, and responsive front-end components that present clinical AI concepts in a clean, student-friendly format.'
+    prompt: 'Which tool can help spot fractures on X-rays and draft scan reports?',
+    answer: 'Gleamer',
+    options: ['Gleamer', 'Heartflow', 'Aidoc', 'EchoGo'],
+    explanation: 'Gleamer makes imaging tools for fracture detection, measurements, and draft reports.'
   },
   {
-    name: 'John Kirby G. Braceros',
-    initials: 'JB',
-    role: 'BSCS 1st Year · Research & Development',
-    bio: 'Conducts primary research and verifies clinical functions, advantages, and safety limitations across all 10 healthcare AI platforms.'
+    prompt: 'Which system analyzes heart sounds and ECG signals from a digital stethoscope?',
+    answer: 'Eko SENSORA',
+    options: ['Eko SENSORA', 'Heartflow', 'LumineticsCore', 'Ibex'],
+    explanation: 'Eko SENSORA analyzes heart sounds and ECG signals to support clinical assessment.'
+  },
+  {
+    prompt: 'Which tool creates a 3D model of coronary arteries from a CT scan?',
+    answer: 'Heartflow',
+    options: ['Heartflow', 'EchoGo', 'Aidoc', 'Eko SENSORA'],
+    explanation: 'Heartflow builds a 3D coronary artery model to help assess blood flow.'
+  },
+  {
+    prompt: 'Which system reviews heart ultrasound images for signs of heart failure?',
+    answer: 'EchoGo',
+    options: ['EchoGo', 'Heartflow', 'Lunit', 'Abridge'],
+    explanation: 'Ultromics EchoGo analyzes echocardiograms for conditions such as HFpEF.'
+  },
+  {
+    prompt: 'Which tool screens retinal images for diabetic eye disease?',
+    answer: 'LumineticsCore',
+    options: ['LumineticsCore', 'DERM', 'Ibex', 'Aidoc'],
+    explanation: 'LumineticsCore analyzes retinal images to screen eligible adults with diabetes.'
+  },
+  {
+    prompt: 'Which tool analyzes close-up photos of skin spots for specialist review?',
+    answer: 'DERM',
+    options: ['DERM', 'LumineticsCore', 'Lunit', 'Gleamer'],
+    explanation: 'Skin Analytics DERM assesses skin lesions and helps prioritize dermatology care.'
+  },
+  {
+    prompt: 'Which tool helps pathologists review digital biopsy slides?',
+    answer: 'Ibex',
+    options: ['Ibex', 'Lunit', 'Abridge', 'Heartflow'],
+    explanation: 'Ibex analyzes digital pathology slides to help specialists review tissue samples.'
+  },
+  {
+    prompt: 'Which tool turns doctor-patient conversations into organized clinical notes?',
+    answer: 'Abridge',
+    options: ['Abridge', 'Aidoc', 'Eko SENSORA', 'EchoGo'],
+    explanation: 'Abridge uses speech and language technology to draft structured clinical notes.'
   }
 ];
-
-const DESK_SCOPES = {
-  method: {
-    badge: 'How we studied each tool',
-    summary: 'We reviewed all 10 clinical AI tools using official product guides, checking what each tool does, how it helps care teams, its limits, and the AI tech behind it.',
-    tags: ['10 verified tools', '6 review points each', 'Official guides only']
-  },
-  domains: {
-    badge: '4 areas of hospital & clinic care',
-    summary: 'Our study covers emergency scans (Aidoc, Lunit, Gleamer), heart checks (SENSORA, Heartflow, EchoGo), early screening (LumineticsCore, DERM, Ibex), and visit notes (Abridge).',
-    tags: ['3 imaging tools', '6 heart & screening', '1 note assistant']
-  },
-  ethics: {
-    badge: 'Built for learning, not diagnosis',
-    summary: 'LAMBING is a student health literacy guide for CC 100. It never collects patient records or gives medical advice, reminding users that doctors always make the final call.',
-    tags: ['No patient data', 'Doctors still decide', 'CC 100 student guide']
-  }
-};
-
-const DESK_FAQS = [
-  {
-    q: 'Why these 10 AI tools?',
-    a: 'They represent real-world clinical systems across radiology, cardiology, eye/skin screening, pathology, and clinical documentation backed by official product guides.'
-  },
-  {
-    q: 'Can LAMBING diagnose illness?',
-    a: 'No. LAMBING is an educational literacy portal for CC 100. Every researched tool requires a licensed doctor to review findings and make medical decisions.'
-  },
-  {
-    q: 'What AI tech powers them?',
-    a: 'The 10 platforms rely on deep learning image analysis, machine learning signal processing, 3D coronary blood flow modeling, and medical speech recognition.'
-  }
-];
-
-function renderDeskScope(key) {
-  const data = DESK_SCOPES[key] || DESK_SCOPES.method;
-  const pillsHtml = data.tags
-    .map(tag => `<span class="desk-tag-item"><i class="desk-tag-dot"></i>${tag}</span>`)
-    .join('');
-  return `
-    <div>
-      <span class="desk-badge">${data.badge}</span>
-      <p class="desk-desc">${data.summary}</p>
-    </div>
-    <div class="desk-tags">${pillsHtml}</div>
-  `;
-}
 
 const views = {
-  home: `<div class="bento">
-    ${card('k s2', `<small>R&amp;D Database</small><h4>10 clinical AI platforms researched</h4><div class="seg">${seg}</div><div class="leg">${legend}</div>`)}
-    ${card('o', `<small>Clinical impact</small><b class="num">05</b><small>Core ways AI assists doctors &amp; patients</small>`, 'https://i.pinimg.com/1200x/32/75/8c/32758c4905e2a04cc1a5e08695c36d28.jpg')}
-    ${card('w', `<small>Core technologies</small><svg viewBox="0 0 200 110" class="gauge"><path d="M20 100A80 80 0 0 1 180 100" fill="none" stroke="#e6e6e6" stroke-width="10" stroke-linecap="round"/><path d="M20 100A80 80 0 0 1 155 42" fill="none" stroke="#ff4a1c" stroke-width="10" stroke-linecap="round"/></svg><h4>Deep Learning</h4><p>Powers image analysis, 3D artery modeling, heart sound checks, and speech notes.</p>`)}
-    ${card('k', `<small>Specialty coverage</small><h4>10 systems, 4 domains</h4><svg viewBox="-100 -100 200 200" class="ringm">${ticks}</svg>`)}
-    ${card('w', `<small>Mandatory physician verification</small><div class="dr"><span>Dr</span>Licensed physician</div><p class="st">AI flags potential finding</p><p class="st">Doctor reviews &amp; confirms</p><p class="st">Patient receives guided care</p>`)}
+  home: `<div class="overview-video">
+    <iframe
+      src="https://www.youtube.com/embed/TfkHrvct1hg"
+      title="4 Ways Artificial Intelligence is Transforming Healthcare"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen>
+    </iframe>
   </div>`,
 
-  systems: `<div class="sys-board">
-    <div class="sys-top">
-      <h3>AI systems</h3>
-      <a class="sys-all" href="#ai-hub"><span>10</span>Inspect in AI Health Hub →</a>
-    </div>
-    <div class="sys-grid">
-      ${SYSTEM_CARDS.map((s, idx) => `
-        <a class="sys-card" href="#ai-hub" data-sys="${idx}">
-          <div class="sys-thumb">
-            <div class="sys-logo-box">
-              <img src="${s.logo}" alt="${s.name} logo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
-              <span class="sys-fallback">${s.mark}</span>
-            </div>
-          </div>
-          <h5>${s.name}</h5>
-          <p>${s.desc}</p>
-          <span class="sys-cta">Read R&amp;D profile</span>
-        </a>
-      `).join('')}
-    </div>
-  </div>`,
-
-  guides: `<div class="lit-board">
-    <aside class="lit-nav" aria-label="AI literacy principles">
-      <div class="lit-badge" title="10 R&D Systems">10</div>
-      <div class="lit-nav-list">
-        ${LITERACY_TOPICS.map((t, i) => `
-          <button type="button" class="lit-tab ${i === 0 ? 'on' : ''}" data-lit="${t.id}">
-            <span class="lit-bullet"></span>${t.label}
-          </button>
-        `).join('')}
-      </div>
-    </aside>
-    <article class="lit-main" id="litMain">
-      ${renderLiteracyTopic(LITERACY_TOPICS[0])}
-    </article>
-  </div>`,
-
-  safety: `<div class="res-board">
-    <div class="res-top">
+  infographic: `<div class="infographic-board">
+    <div class="infographic-top">
       <div>
-        <h3>Researchers</h3>
-        <p class="res-sub">CC 100: Introduction to Computing · Category 9 Research Team</p>
+        <h3>How AI is applied in healthcare</h3>
+        <p>Scroll through the infographic to explore real-world examples.</p>
       </div>
-      <div class="res-uni">
-        <span class="res-crest" aria-hidden="true">BSU</span>
-        <div>
-          <strong>Batangas State University</strong>
-          <small>Alangilan Campus · BS Computer Science</small>
-        </div>
-      </div>
+      <a class="infographic-open" href="assets/images/EFM91-How-AI-Applied-to-Healthcare-infogrfx-2_page-0001-1-1.jpg" target="_blank" rel="noopener noreferrer">Open full size <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="res-grid">
-      ${RESEARCHERS.map(r => `
-        <article class="res-card">
-          <div class="res-head">
-            <div class="res-avatar">
-              <span class="res-init">${r.initials}</span>
-            </div>
-            <div class="res-meta">
-              <h5>${r.name}</h5>
-              <span>${r.role}</span>
-            </div>
-          </div>
-          <p class="res-bio">${r.bio}</p>
-          <div class="res-foot">
-            <span class="res-campus"><i class="res-spartan"></i>BatStateU - Alangilan</span>
-            <span class="res-tag">Red Spartans · BSCS</span>
-          </div>
-        </article>
-      `).join('')}
-    </div>
+    <figure class="infographic-frame" tabindex="0" aria-label="Scrollable healthcare AI infographic">
+      <img src="assets/images/EFM91-How-AI-Applied-to-Healthcare-infogrfx-2_page-0001-1-1.jpg" alt="Infographic about five types of AI used in healthcare: computer vision, deep learning, generative AI, machine learning, and natural language processing." loading="lazy" decoding="async">
+    </figure>
   </div>`,
 
-  desk: `<div class="desk-board">
-    <div class="desk-top">
-      <section class="desk-scope">
-        <div class="desk-scope-head">
-          <div>
-            <span class="desk-eyebrow">Course &amp; Research Scope</span>
-            <h4>CC 100 · Category 9</h4>
-            <p class="desk-track">AI-Powered Healthcare Systems</p>
-          </div>
-          <div class="desk-tabs" role="tablist" aria-label="R&D scope details">
-            <button type="button" class="desk-pill on" data-scope="method">Method</button>
-            <button type="button" class="desk-pill" data-scope="domains">Domains</button>
-            <button type="button" class="desk-pill" data-scope="ethics">Boundaries</button>
-          </div>
-        </div>
-        <div class="desk-scope-body" id="deskScopeBody">
-          ${renderDeskScope('method')}
-        </div>
-      </section>
+  guides: `<article class="lit-main chat-host" id="litMain" aria-label="LAMBING AI first-aid chat"></article>`,
 
-      <section class="desk-uni" style="--campus:url('https://the-post-cdn.sgp1.digitaloceanspaces.com/2022/07/CAMPUS-4-JULY-7.png')">
-        <div class="desk-uni-top">
-          <span class="desk-uni-pill"><i class="desk-spartan"></i>The National Engineering University</span>
-        </div>
-        <div class="desk-uni-foot">
-          <small>Institution · CICS</small>
-          <h4>BatStateU - Alangilan</h4>
-          <p>Bachelor of Science in Computer Science · 1st Year</p>
-        </div>
-      </section>
-    </div>
+  quiz: '<div class="quiz-board" id="toolQuiz"></div>',
 
-    <section class="desk-qa">
-      <div class="desk-qa-left">
-        <div class="desk-qa-head">
-          <span class="desk-live"><i class="desk-pulse"></i>R&amp;D Feedback Desk</span>
-          <h4>Questions about our research?</h4>
-        </div>
-        <div class="desk-chips">
-          ${DESK_FAQS.map((f, i) => `<button type="button" class="desk-chip ${i === 0 ? 'on' : ''}" data-faq="${i}">${f.q}</button>`).join('')}
-        </div>
-        <div class="desk-answer" id="deskAnswer">
-          <strong>${DESK_FAQS[0].q}</strong>
-          <p>${DESK_FAQS[0].a}</p>
-        </div>
-      </div>
-
-      <form class="desk-qa-right" id="deskForm">
-        <label for="deskInput">Ask our CC 100 research team</label>
-        <textarea id="deskInput" rows="2" placeholder="Type a question about our 10 clinical AI tools or R&D sources..."></textarea>
-        <div class="desk-qa-actions">
-          <span>Replies via R&amp;D Contact Section</span>
-          <button type="submit" class="desk-submit">Open the R&amp;D desk →</button>
-        </div>
+  desk: `<div class="desk-board" aria-labelledby="deskTitle">
+    <h2 class="desk-title" id="deskTitle">Project &amp; R&amp;D desk</h2>
+    <p class="desk-intro">Questions about our research? Use the form below to share feedback or ask about our review of 10 clinical AI tools. This demo form isn't connected to email yet.</p>
+    <div class="desk-content">
+      <ul class="desk-info">
+        <li><span>Course &amp; Track</span><strong>CC 100 · Category 9: AI-Powered Healthcare Systems</strong></li>
+        <li><span>Developers</span><strong>1st-Year BS Computer Science · BatStateU – Alangilan</strong></li>
+        <li><span>Research Scope</span><strong>10 Verified Clinical AI Platforms · Official Documentation</strong></li>
+      </ul>
+      <form class="desk-contact" id="deskInquiry">
+        <label for="deskName">Full name</label>
+        <input id="deskName" name="name" autocomplete="name" required>
+        <label for="deskEmail">Email address</label>
+        <input id="deskEmail" name="email" type="email" placeholder="26-00001@g.batstate-u.edu.ph" autocomplete="email" required>
+        <label for="deskQuestion">Question about our medical AI research</label>
+        <textarea id="deskQuestion" name="question" rows="3" required></textarea>
+        <button class="desk-send" type="submit">Send feedback</button>
+        <output aria-live="polite"></output>
       </form>
-    </section>
+    </div>
   </div>`
 };
 
 const tabs = [
   ['home', 'Overview', 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
-  ['systems', 'AI systems', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
-  ['guides', 'AI literacy', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1 13l-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10z'],
-  ['safety', 'Researchers', 'M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'],
-  ['desk', 'R&D scope', 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']
+  ['infographic', 'Infographics', 'M4 3h16v18H4zM8 7h8M8 11h8M8 15h5'],
+  ['guides', 'First Aid Chat', 'M4 4h16v12H7l-3 3z'],
+  ['quiz', 'Quiz', 'M5 4h14v16H5zM8 8h2m4 0h2M8 12h2m4 0h2M8 16h2m4 0h2'],
+  ['desk', 'R&D Desk', 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']
 ];
 
 const panel = document.getElementById('panel');
 const bar = document.querySelector('.pills');
 
 bar.innerHTML = tabs
-  .map(([k, n, d]) => `<button role="tab" data-t="${k}" aria-selected="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="${k === 'desk' || k === 'systems' ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2"><path d="${d}"/></svg>${n}</button>`)
+  .map(([k, n, d]) => `<button role="tab" data-t="${k}" aria-selected="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="${k === 'desk' || k === 'infographic' || k === 'quiz' ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2"><path d="${d}"/></svg>${n}</button>`)
   .join('');
 
 const pills = [...bar.children];
 
+let quizState = null;
+
+function shuffleQuizItems(items) {
+  const shuffled = [...items];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+function renderQuiz() {
+  const board = document.getElementById('toolQuiz');
+  if (!board) return;
+
+  if (!quizState) {
+    board.innerHTML = `
+      <header class="quiz-header">
+        <div>
+          <span class="quiz-eyebrow">LAMBING KNOWLEDGE GAME</span>
+          <h3>AI Tool Challenge</h3>
+        </div>
+        <span class="quiz-tool-count">10 clinical tools</span>
+      </header>
+      <section class="quiz-intro">
+        <h4>How well do you know healthcare AI?</h4>
+        <p>Match real clinical AI tools to what they do. Each quick round has 5 questions from our 10-tool collection.</p>
+        <button type="button" class="quiz-primary" data-quiz-action="start">Start the quiz</button>
+      </section>
+    `;
+    return;
+  }
+
+  const total = quizState.questions.length;
+  if (quizState.index >= total) {
+    const correctCount = quizState.score / 100;
+    board.innerHTML = `
+      <header class="quiz-header">
+        <div>
+          <span class="quiz-eyebrow">ROUND COMPLETE</span>
+          <h3>Your results</h3>
+        </div>
+        <span class="quiz-score"><strong>${quizState.score}</strong><small>points</small></span>
+      </header>
+      <section class="quiz-intro quiz-results">
+        <span class="quiz-result-mark" aria-hidden="true">${correctCount === total ? '★' : '✓'}</span>
+        <h4>${correctCount === total ? 'Perfect round!' : 'Nice work!'}</h4>
+        <p>You got <strong>${correctCount} of ${total}</strong> questions right. Keep exploring how these tools support care teams.</p>
+        <button type="button" class="quiz-primary" data-quiz-action="restart">Play again</button>
+      </section>
+    `;
+    return;
+  }
+
+  const question = quizState.questions[quizState.index];
+  const progress = ((quizState.index + 1) / total) * 100;
+  const isCorrect = quizState.answered && question.options[quizState.selected] === question.answer;
+  const choices = question.options.map((option, index) => {
+    const correctChoice = option === question.answer;
+    let resultClass = '';
+    if (quizState.answered && correctChoice) resultClass = ' is-correct';
+    else if (quizState.answered && index === quizState.selected) resultClass = ' is-wrong';
+
+    return `<button type="button" class="quiz-answer${resultClass}" data-quiz-choice="${index}" aria-pressed="${quizState.selected === index}" ${quizState.answered ? 'disabled' : ''}>
+      <span class="quiz-answer-letter" aria-hidden="true">${String.fromCharCode(65 + index)}</span>
+      <span>${option}</span>
+    </button>`;
+  }).join('');
+
+  board.innerHTML = `
+    <header class="quiz-header">
+      <div>
+        <span class="quiz-eyebrow">AI TOOL CHALLENGE</span>
+        <h3>Question ${quizState.index + 1} <span>of ${total}</span></h3>
+      </div>
+      <span class="quiz-score"><strong>${quizState.score}</strong><small>points</small></span>
+    </header>
+    <div class="quiz-progress" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${quizState.index + 1}">
+      <span style="width:${progress}%"></span>
+    </div>
+    <section class="quiz-question-area">
+      <h4 class="quiz-question">${question.prompt}</h4>
+      <div class="quiz-answers">${choices}</div>
+      ${quizState.answered ? `
+        <div class="quiz-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}" role="status" aria-live="polite">
+          <strong>${isCorrect ? 'Correct!' : `Not quite - the answer is ${question.answer}.`}</strong>
+          <span>${question.explanation}</span>
+        </div>
+        <button type="button" class="quiz-next" data-quiz-action="next">${quizState.index + 1 === total ? 'See results' : 'Next question'} <span aria-hidden="true">→</span></button>
+      ` : '<p class="quiz-hint">Choose the best answer to earn 100 points.</p>'}
+    </section>
+  `;
+}
+
+function startQuiz() {
+  const questions = shuffleQuizItems(QUIZ_QUESTIONS).slice(0, 5).map(question => ({
+    ...question,
+    options: shuffleQuizItems(question.options)
+  }));
+  quizState = { questions, index: 0, score: 0, selected: null, answered: false };
+  renderQuiz();
+}
+
+panel.addEventListener('click', event => {
+  const button = event.target.closest('[data-quiz-action], [data-quiz-choice]');
+  if (!button) return;
+
+  if (button.dataset.quizAction === 'start' || button.dataset.quizAction === 'restart') {
+    startQuiz();
+    return;
+  }
+
+  if (!quizState) return;
+
+  if (button.dataset.quizAction === 'next') {
+    quizState.index += 1;
+    quizState.selected = null;
+    quizState.answered = false;
+    renderQuiz();
+    return;
+  }
+
+  if (button.hasAttribute('data-quiz-choice') && !quizState.answered) {
+    const choiceIndex = Number(button.dataset.quizChoice);
+    const question = quizState.questions[quizState.index];
+    if (!Number.isInteger(choiceIndex) || !question?.options[choiceIndex]) return;
+
+    quizState.selected = choiceIndex;
+    quizState.answered = true;
+    if (question.options[choiceIndex] === question.answer) quizState.score += 100;
+    renderQuiz();
+  }
+});
+
 function showView(k) {
+  window.LAMBING_CHAT_UI?.unmount();
   panel.innerHTML = views[k];
   panel.style.animation = 'none';
   void panel.offsetWidth;
   panel.style.animation = '';
   pills.forEach(b => b.setAttribute('aria-selected', b.dataset.t === k));
+  if (k === 'guides') {
+    const chatHost = document.getElementById('litMain');
+    if (chatHost) window.LAMBING_CHAT_UI?.mountInline(chatHost);
+  }
+  if (k === 'quiz') renderQuiz();
 }
 
 let idx = 0;
@@ -974,18 +1057,6 @@ pills.forEach((b, i) => {
 });
 
 showView('home');
-
-document.addEventListener('click', e => {
-  const btn = e.target.closest('.lit-tab');
-  if (!btn) return;
-  const topic = LITERACY_TOPICS.find(t => t.id === btn.dataset.lit);
-  const main = document.getElementById('litMain');
-  if (!topic || !main) return;
-  document.querySelectorAll('.lit-tab').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  main.innerHTML = renderLiteracyTopic(topic);
-  main.scrollTop = 0;
-});
 
 // Compact Advantages & Limitations Stage
 const ADV_ITEMS = [
@@ -1150,6 +1221,7 @@ let warpP = 0;
 let flyP = 0;
 let flyOut = 0;
 let flyFade = 0;
+let flyTitle = 1;
 let processOp = 0;
 
 function resizeRingCanvas() {
@@ -1281,25 +1353,30 @@ function frame() {
     let goalFly = 0;
     let goalOut = 0;
     let goalFade = 0;
+    let goalTitle = 1;
     let goalProc = 0;
     if (fly) {
       const box = fly.getBoundingClientRect();
       const rawFly = clamp01(-box.top / Math.max(1, box.height - innerHeight));
       goalFly = clamp01(rawFly / 0.32);
-      goalOut = smoothstep((rawFly - 0.56) / 0.22);
-      goalFade = smoothstep((rawFly - 0.76) / 0.13);
-      goalProc = smoothstep((rawFly - 0.68) / 0.2);
+      goalOut = smoothstep((rawFly - 0.54) / 0.2);
+      goalFade = smoothstep((rawFly - 0.58) / 0.16);
+      goalTitle = 1 - smoothstep((rawFly - 0.52) / 0.14);
+      goalProc = smoothstep((rawFly - 0.76) / 0.18);
       flyP += (goalFly - flyP) * 0.22;
       if (Math.abs(goalFly - flyP) < 0.0008) flyP = goalFly;
       flyOut += (goalOut - flyOut) * 0.22;
       if (Math.abs(goalOut - flyOut) < 0.0008) flyOut = goalOut;
       flyFade += (goalFade - flyFade) * 0.26;
       if (Math.abs(goalFade - flyFade) < 0.0008) flyFade = goalFade;
+      flyTitle += (goalTitle - flyTitle) * 0.26;
+      if (Math.abs(goalTitle - flyTitle) < 0.0008) flyTitle = goalTitle;
       processOp += (goalProc - processOp) * 0.26;
       if (Math.abs(goalProc - processOp) < 0.0008) processOp = goalProc;
       fly.style.setProperty('--p', flyP.toFixed(4));
       fly.style.setProperty('--out', flyOut.toFixed(4));
       fly.style.setProperty('--fade', flyFade.toFixed(4));
+      fly.style.setProperty('--title-opacity', flyTitle.toFixed(4));
       if (processEl) {
         processEl.style.setProperty('--process-op', processOp.toFixed(4));
         processEl.classList.toggle('is-active', processOp > 0.35);
@@ -1309,7 +1386,7 @@ function frame() {
       }
     }
 
-    if (warpP === goal && flyP === goalFly && flyOut === goalOut && flyFade === goalFade && processOp === goalProc) dirty = false;
+    if (warpP === goal && flyP === goalFly && flyOut === goalOut && flyFade === goalFade && flyTitle === goalTitle && processOp === goalProc) dirty = false;
   }
   requestAnimationFrame(frame);
 }
@@ -1462,50 +1539,14 @@ const io = new IntersectionObserver(entries => {
 
 document.querySelectorAll('.vl, .scr').forEach(el => io.observe(el));
 
-// R&D Scope Tabs, FAQ Chips & Contact Form Feedback
-document.addEventListener('click', e => {
-  const scopeBtn = e.target.closest('.desk-pill');
-  if (scopeBtn) {
-    const box = document.getElementById('deskScopeBody');
-    if (!box) return;
-    document.querySelectorAll('.desk-pill').forEach(b => b.classList.remove('on'));
-    scopeBtn.classList.add('on');
-    box.innerHTML = renderDeskScope(scopeBtn.dataset.scope);
-    return;
-  }
-
-  const faqBtn = e.target.closest('.desk-chip');
-  if (faqBtn) {
-    const item = DESK_FAQS[Number(faqBtn.dataset.faq)];
-    const ans = document.getElementById('deskAnswer');
-    if (!item || !ans) return;
-    document.querySelectorAll('.desk-chip').forEach(b => b.classList.remove('on'));
-    faqBtn.classList.add('on');
-    ans.innerHTML = `<strong>${item.q}</strong><p>${item.a}</p>`;
-  }
-});
-
 document.addEventListener('submit', e => {
-  if (e.target.id === 'deskForm') {
-    e.preventDefault();
-    const q = document.getElementById('deskInput')?.value.trim();
-    const contactSection = document.getElementById('contact');
-    if (contactSection) {
-      const targetField = contactSection.querySelector('textarea');
-      if (targetField && q) targetField.value = q;
-      contactSection.scrollIntoView({ behavior: 'smooth' });
-    }
-    return;
-  }
-
-  if (e.target.id === 'inquiry') {
+  if (e.target.id === 'deskInquiry') {
     e.preventDefault();
     const out = e.target.querySelector('output');
-    if (out) {
-      out.textContent = 'Thank you! Your message has been logged for our CC 100 R&D team.';
-    }
-    e.target.reset();
+    if (out) out.textContent = "This demo form isn't connected to email; your message was not sent.";
+    return;
   }
+
 });
 
 // Auto-hide top navigation bar on scroll down, reveal on scroll up
