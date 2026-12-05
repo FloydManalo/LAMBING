@@ -681,7 +681,40 @@
     return null;
   }
 
+  function isAboutAiTools(question) {
+    const text = normalizeQuestion(question);
+    const toolNames =
+      /\b(?:aidoc|lunit|gleamer|sensora|eko|heartflow|echogo|ultromics|lumineticscore|luminetics|derm|ibex|abridge)\b/;
+
+    if (toolNames.test(text)) return true;
+
+    const mentionsTools = /\b(?:tools?|systems?)\b/.test(text);
+    const mentionsAi = /\b(?:ai|artificial intelligence|healthcare|medical)\b/.test(text);
+    const asksAboutTools = /\b(?:what|which|list|explain|tell|describe|about|our|these|all|10|ten)\b/.test(text);
+
+    return mentionsTools && (mentionsAi || asksAboutTools);
+  }
+
+  function aiToolsReply() {
+    return (
+      "Here are 10 healthcare AI tools in simple terms. They help care teams notice patterns or save time, but they do not replace doctors:\n\n" +
+      "1. Aidoc: Flags urgent signs, such as a possible stroke, on medical scans so doctors can review them quickly.\n" +
+      "2. Lunit: Looks at chest X-rays and mammograms for signs that may need a closer check, including possible cancer.\n" +
+      "3. Gleamer: Highlights possible fractures and other findings on X-rays or CT scans, and can help with measurements.\n" +
+      "4. Eko Health SENSORA: Listens to heart sounds and checks heart signals for possible issues like an irregular heartbeat or murmur.\n" +
+      "5. Heartflow: Turns a heart CT scan into a 3D view and helps doctors understand blood flow through heart arteries.\n" +
+      "6. Ultromics EchoGo: Checks heart ultrasound images for clues to heart conditions that can be difficult to spot.\n" +
+      "7. LumineticsCore: Checks eye photos from adults with diabetes for signs of diabetic eye disease.\n" +
+      "8. Skin Analytics DERM: Reviews photos of moles or skin spots to help decide if a dermatologist should check them sooner.\n" +
+      "9. Ibex: Helps specialists review digital biopsy slides and find areas that may contain cancer.\n" +
+      "10. Abridge: Turns doctor-patient conversations into draft medical notes, which the doctor checks and edits.\n\n" +
+      "AI can make mistakes. A qualified healthcare professional reviews the results and makes decisions about care."
+    );
+  }
+
   function getReply(question) {
+    if (isAboutAiTools(question)) return aiToolsReply();
+
     const talk = smallTalk(question);
     if (talk) return talk;
 

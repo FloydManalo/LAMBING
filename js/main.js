@@ -3,10 +3,14 @@ const ring = document.getElementById('ring');
 const ringCenter = document.getElementById('ringCenter');
 const heroStage = document.getElementById('heroStage');
 const heroEl = document.getElementById('home');
+const heroParticles = heroEl ? heroEl.querySelector('.hero-particles') : null;
+const heroSticky = document.querySelector('.hero-sticky');
 const heroCopy = heroEl ? heroEl.querySelector('.hero-copy') : null;
 const blackVeil = document.getElementById('blackVeil');
 const ringCanvas = document.getElementById('ring-canvas');
 const rCtx = ringCanvas ? ringCanvas.getContext('2d', { alpha: true }) : null;
+const HERO_SHOWCASE_END = 0.75;
+const HERO_SPIN_HOLD = 0.45;
 
 let heroPointerX = 50;
 let heroPointerY = 18;
@@ -832,7 +836,8 @@ const views = {
   home: `<div class="overview-video">
     <iframe
       src="https://www.youtube.com/embed/TfkHrvct1hg"
-      title="4 Ways Artificial Intelligence is Transforming Healthcare"
+      loading="lazy"
+      title="Lesson: 4 Ways Artificial Intelligence is Transforming Healthcare"
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
       referrerpolicy="strict-origin-when-cross-origin"
       allowfullscreen>
@@ -880,9 +885,9 @@ const views = {
 };
 
 const tabs = [
-  ['home', 'Overview', 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
-  ['infographic', 'Infographics', 'M4 3h16v18H4zM8 7h8M8 11h8M8 15h5'],
   ['guides', 'First Aid Chat', 'M4 4h16v12H7l-3 3z'],
+  ['infographic', 'Infographics', 'M4 3h16v18H4zM8 7h8M8 11h8M8 15h5'],
+  ['home', 'Lesson', 'M5 4h14v16H5zM10 8l5 4-5 4z'],
   ['quiz', 'Quiz', 'M5 4h14v16H5zM8 8h2m4 0h2M8 12h2m4 0h2M8 16h2m4 0h2'],
   ['desk', 'R&D Desk', 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5']
 ];
@@ -891,7 +896,7 @@ const panel = document.getElementById('panel');
 const bar = document.querySelector('.pills');
 
 bar.innerHTML = tabs
-  .map(([k, n, d]) => `<button role="tab" data-t="${k}" aria-selected="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="${k === 'desk' || k === 'infographic' || k === 'quiz' ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2"><path d="${d}"/></svg>${n}</button>`)
+  .map(([k, n, d]) => `<button role="tab" data-t="${k}" aria-selected="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="${k === 'desk' || k === 'infographic' || k === 'quiz' || k === 'home' ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2"><path d="${d}"/></svg>${n}</button>`)
   .join('');
 
 const pills = [...bar.children];
@@ -1056,7 +1061,7 @@ pills.forEach((b, i) => {
   });
 });
 
-showView('home');
+showView(tabs[0][0]);
 
 // Compact Advantages & Limitations Stage
 const ADV_ITEMS = [
@@ -1139,7 +1144,7 @@ document.addEventListener('click', e => {
     viewer.classList.remove('is-limits');
     viewer.innerHTML = `
       <figure class="adv-photo">
-        <img class="adv-pic" src="${item.img}" alt="${item.alt}">
+        <img class="adv-pic" src="${item.img}" alt="${item.alt}" loading="lazy" decoding="async">
         <figcaption class="adv-photo-credit">
           <a href="${item.source}" target="_blank" rel="noopener noreferrer">Pinterest-hosted image · original source/photographer unknown</a>
         </figcaption>
@@ -1217,12 +1222,20 @@ let cw = 0;
 let ch = 0;
 let dpr = 1;
 let dirty = true;
+let frameScheduled = false;
 let warpP = 0;
 let flyP = 0;
 let flyOut = 0;
 let flyFade = 0;
 let flyTitle = 1;
 let processOp = 0;
+
+function scheduleFrame() {
+  if (!still && !frameScheduled) {
+    frameScheduled = true;
+    requestAnimationFrame(frame);
+  }
+}
 
 function resizeRingCanvas() {
   if (!ringCanvas || !rCtx) return;
@@ -1235,21 +1248,31 @@ function resizeRingCanvas() {
 }
 
 resizeRingCanvas();
-addEventListener('load', resizeRingCanvas, { passive: true });
-addEventListener('resize', resizeRingCanvas, { passive: true });
-addEventListener('scroll', () => { dirty = true; }, { passive: true });
+addEventListener('load', () => { resizeRingCanvas(); scheduleFrame(); }, { passive: true });
+addEventListener('resize', () => { resizeRingCanvas(); scheduleFrame(); }, { passive: true });
+addEventListener('scroll', () => { dirty = true; scheduleFrame(); }, { passive: true });
 
-function renderRingSequence(p) {
+function renderRingSequence(p, scrollP) {
   if (!rCtx || !cw || !ch) return;
 
   const heroZoom = smoothstep(p / 0.38);
   const copyFade = 1 - smoothstep(p / 0.22);
   const veilAlpha = smoothstep((p - 0.16) / 0.22);
+  const edgeGlow = smoothstep(scrollP / 0.04) * (1 - smoothstep((scrollP - 0.94) / 0.06));
 
   if (heroEl) {
     // Gentle zoom (was 0.22): a big scale pushed the dome's white corners out of frame
     heroEl.style.transform = heroZoom > 0.001 ? `scale(${(1 + heroZoom * 0.07).toFixed(4)})` : 'none';
     heroEl.style.opacity = (1 - veilAlpha).toFixed(3);
+    const depthProgress = clamp01(scrollP / HERO_SHOWCASE_END);
+    heroEl.style.setProperty('--hero-depth-y', `${(-depthProgress * 32).toFixed(1)}px`);
+  }
+  if (heroSticky) {
+    heroSticky.style.setProperty('--edge-glow', (edgeGlow * 0.9).toFixed(3));
+  }
+  if (heroParticles) {
+    const depthProgress = clamp01(scrollP / HERO_SHOWCASE_END);
+    heroParticles.style.setProperty('--particle-opacity', (0.32 - depthProgress * 0.1).toFixed(3));
   }
   if (heroCopy) {
     heroCopy.style.opacity = copyFade.toFixed(3);
@@ -1262,14 +1285,14 @@ function renderRingSequence(p) {
   // The blended canvas only exists while the tunnel plays; at rest it is hidden so it can't glitch over the hero
   ringCanvas.style.visibility = p <= 0.002 ? 'hidden' : 'visible';
 
-  rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  rCtx.clearRect(0, 0, cw, ch);
-
   if (p <= 0.002) {
     ring.style.opacity = '0';
     ringCenter.style.opacity = '0';
     return;
   }
+
+  rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  rCtx.clearRect(0, 0, cw, ch);
 
   const cx = cw * 0.5;
   const cy = ch * 0.5;
@@ -1342,14 +1365,10 @@ function getHeroGoal() {
 }
 
 function frame() {
+  frameScheduled = false;
   if (!still && dirty) {
-    if (rg) rg.setAttribute('transform', `rotate(${scrollY * 0.12})`);
-
     const goal = getHeroGoal();
-    warpP += (goal - warpP) * 0.24;
-    if (Math.abs(goal - warpP) < 0.0008) warpP = goal;
-    renderRingSequence(warpP);
-
+    const sequenceGoal = clamp01((goal - HERO_SPIN_HOLD) / (1 - HERO_SPIN_HOLD));
     let goalFly = 0;
     let goalOut = 0;
     let goalFade = 0;
@@ -1363,16 +1382,19 @@ function frame() {
       goalFade = smoothstep((rawFly - 0.58) / 0.16);
       goalTitle = 1 - smoothstep((rawFly - 0.52) / 0.14);
       goalProc = smoothstep((rawFly - 0.76) / 0.18);
-      flyP += (goalFly - flyP) * 0.22;
-      if (Math.abs(goalFly - flyP) < 0.0008) flyP = goalFly;
-      flyOut += (goalOut - flyOut) * 0.22;
-      if (Math.abs(goalOut - flyOut) < 0.0008) flyOut = goalOut;
-      flyFade += (goalFade - flyFade) * 0.26;
-      if (Math.abs(goalFade - flyFade) < 0.0008) flyFade = goalFade;
-      flyTitle += (goalTitle - flyTitle) * 0.26;
-      if (Math.abs(goalTitle - flyTitle) < 0.0008) flyTitle = goalTitle;
-      processOp += (goalProc - processOp) * 0.26;
-      if (Math.abs(goalProc - processOp) < 0.0008) processOp = goalProc;
+    }
+
+    warpP = sequenceGoal;
+    flyP = goalFly;
+    flyOut = goalOut;
+    flyFade = goalFade;
+    flyTitle = goalTitle;
+    processOp = goalProc;
+
+    if (rg) rg.setAttribute('transform', `rotate(${scrollY * 0.12})`);
+    renderRingSequence(warpP, goal);
+
+    if (fly) {
       fly.style.setProperty('--p', flyP.toFixed(4));
       fly.style.setProperty('--out', flyOut.toFixed(4));
       fly.style.setProperty('--fade', flyFade.toFixed(4));
@@ -1386,12 +1408,12 @@ function frame() {
       }
     }
 
-    if (warpP === goal && flyP === goalFly && flyOut === goalOut && flyFade === goalFade && flyTitle === goalTitle && processOp === goalProc) dirty = false;
+    dirty = false;
   }
-  requestAnimationFrame(frame);
+  if (dirty) scheduleFrame();
 }
 
-requestAnimationFrame(frame);
+scheduleFrame();
 
 // Responsible AI Curve Length Setup
 if (curve) {
@@ -1461,7 +1483,7 @@ const steps = {
     <div>
       <div class="hw-top">
         <span class="hw-kicker">Step 01 · Clinical Input</span>
-        <span class="hw-cue">Hover to inspect ↗</span>
+        <span class="hw-cue">Tap or click to inspect ↗</span>
       </div>
       <h4 class="hw-h">Hospital devices capture raw medical data</h4>
     </div>
@@ -1476,7 +1498,7 @@ const steps = {
     <div>
       <div class="hw-top">
         <span class="hw-kicker">Step 02 · AI Pattern Scan</span>
-        <span class="hw-cue">Hover to inspect ↗</span>
+        <span class="hw-cue">Tap or click to inspect ↗</span>
       </div>
       <h4 class="hw-h">10 specialized systems highlight key findings</h4>
     </div>
@@ -1491,7 +1513,7 @@ const steps = {
     <div>
       <div class="hw-top">
         <span class="hw-kicker">Step 03 · Mandatory MD Gate</span>
-        <span class="hw-cue">Hover to inspect ↗</span>
+        <span class="hw-cue">Tap or click to inspect ↗</span>
       </div>
       <h4 class="hw-h">A licensed doctor verifies every AI alert</h4>
     </div>
@@ -1511,7 +1533,7 @@ const steps = {
     <div>
       <div class="hw-top">
         <span class="hw-kicker">Step 04 · Patient Outcome</span>
-        <span class="hw-cue">Hover to inspect ↗</span>
+        <span class="hw-cue">Tap or click to inspect ↗</span>
       </div>
       <h4 class="hw-h">Faster triage &amp; more time with patients</h4>
     </div>
@@ -1556,8 +1578,11 @@ let lastScrollY = window.scrollY;
 window.addEventListener('scroll', () => {
   if (!topNav) return;
   const currentScrollY = window.scrollY;
+  const heroEnd = heroStage ? heroStage.offsetTop + heroStage.offsetHeight - innerHeight : -1;
 
-  if (currentScrollY > lastScrollY && currentScrollY > 90) {
+  if (heroStage && currentScrollY <= heroEnd) {
+    topNav.classList.remove('nav-hidden');
+  } else if (currentScrollY > lastScrollY && currentScrollY > 90) {
     topNav.classList.add('nav-hidden');
   } else {
     topNav.classList.remove('nav-hidden');
@@ -1573,20 +1598,52 @@ window.addEventListener('scroll', () => {
   const phones = document.querySelectorAll('.hp');
   if (!phones.length) return;
 
+  const SHADE = [[0, 0], [0.1, 0.03], [0.28, 0.16], [0.6, 0.3], [0.85, 0.24], [1, 0.06]];
+  const shadeAt = t => {
+    for (let k = 1; k < SHADE.length; k++) {
+      if (t <= SHADE[k][0]) {
+        const [t0, v0] = SHADE[k - 1];
+        const [t1, v1] = SHADE[k];
+        return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
+      }
+    }
+    return SHADE[SHADE.length - 1][1];
+  };
+
   phones.forEach(p => {
     const shadow = document.createElement('div');
     shadow.className = 'hp-shadow';
     p.prepend(shadow);
 
+    const floor = document.createElement('div');
+    floor.className = 'hp-floor';
+    p.prepend(floor);
+
+    const frame = document.createElement('div');
+    frame.className = 'hp-frame';
+    p.prepend(frame);
+
+    ['a1', 'a2', 'a3', 'p1'].forEach(k => {
+      const btn = document.createElement('i');
+      btn.className = `hp-btn ${k}`;
+      p.prepend(btn);
+    });
+
     p._slices = [];
-    for (let i = 1; i <= 20; i++) {
+    const sliceCount = 14;
+    p._step = 20 / sliceCount;
+    for (let i = 1; i <= sliceCount; i++) {
       const s = document.createElement('b');
       s.className = 'hp-slice';
-      // darker toward the back using an inset overlay (a CSS filter on 60 layers is what GPUs choke on)
-      s.style.boxShadow = `inset 0 0 0 100vmax rgba(0, 0, 0, ${(i * 0.026).toFixed(3)})`;
+      s.style.boxShadow = `inset 0 0 0 100vmax rgba(0, 0, 0, ${shadeAt((i - 0.5) / sliceCount).toFixed(3)})`;
       p.prepend(s);
       p._slices.push(s);
     }
+
+    const back = document.createElement('div');
+    back.className = 'hp-back';
+    back.innerHTML = '<span class="hp-back-mark">LAMBING</span>';
+    p.prepend(back);
 
     p.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -1600,18 +1657,145 @@ window.addEventListener('scroll', () => {
   const fit = p => {
     const s = p.clientWidth / 250;
     if (!s) return;
+    p._s = s;
     p.style.setProperty('--s', s.toFixed(4));
-    p._slices.forEach((el, i) => { el.style.transform = `translateZ(${(-(i + 1) * 1.3 * s).toFixed(2)}px)`; });
+    p._slices.forEach((el, i) => { el.style.transform = `translateZ(${(-(i + 1) * 1.3 * p._step * s).toFixed(2)}px)`; });
   };
   const ro = new ResizeObserver(entries => entries.forEach(en => fit(en.target)));
   phones.forEach(p => { fit(p); ro.observe(p); });
 
-  const wave = document.querySelector('.hp-wave');
-  if (wave) {
+  document.querySelectorAll('.hp-wave').forEach(wave => {
     for (let i = 0; i < 40; i++) {
       const bar = document.createElement('i');
       bar.style.height = (8 + Math.abs(Math.sin(i * 0.5)) * 38 + (i % 3) * 4) + 'px';
       wave.appendChild(bar);
     }
+  });
+
+  const stage = document.getElementById('heroPhones');
+  const byId = n => document.querySelector(`#hpOrbit .hp[data-sys="${n}"]`);
+  const RING_ORDER = [4, 9, 2, 5, 6, 7, 8, 1, 3, 0];
+  const ringAll = RING_ORDER.map(byId).filter(Boolean);
+  if (!stage || !ringAll.length) return;
+
+  const SPIN_DEGREES = 540;
+  const SIDE_ANGLE = 30;
+  const EASE = 0.18;
+  const FOCUS_ANGLE = 35;
+  const REAR_ANGLE = 90;
+  const DEPTH_BLUR = 8;
+  const MAX_DIM = 0.55;
+  let ring = [];
+  let geo = null;
+  let spin = 0;
+  let goal = 0;
+  let running = false;
+  let heroStageTop = 0;
+  let heroScrollRange = 1;
+
+  ringAll.forEach(p => {
+    const fade = document.createElement('i');
+    fade.className = 'hp-fade';
+    p.querySelector('.hp-screen').appendChild(fade);
+  });
+
+  function measure() {
+    ring = ringAll.filter(p => p.offsetWidth > 0);
+    const ref = ring.find(p => !p.classList.contains('mid'));
+    if (!ref) return false;
+
+    const n = ring.length;
+    const W = ref.offsetWidth;
+    const gap = parseFloat(getComputedStyle(stage).columnGap) || 0;
+    const hasSides = ring.some(p => p.classList.contains('left')) && ring.some(p => p.classList.contains('right'));
+    let angles;
+    let firstStep;
+    if (hasSides) {
+      const step = (360 - 2 * SIDE_ANGLE) / (n - 2);
+      angles = ring.map((p, i) => (i === 0 ? 0 : i === 1 ? SIDE_ANGLE : i === n - 1 ? 360 - SIDE_ANGLE : SIDE_ANGLE + (i - 1) * step));
+      firstStep = SIDE_ANGLE;
+    } else {
+      angles = ring.map((_, i) => (i * 360) / n);
+      firstStep = 360 / n;
+    }
+
+    const wanted = (W + gap) / Math.sin((firstStep * Math.PI) / 180);
+    const half = document.documentElement.clientWidth / 2;
+    const fits = (half - W * 0.2 - 8) / 0.97;
+    geo = { R: Math.min(wanted, fits), angles };
+    return true;
   }
+
+  function place() {
+    if (!geo) return;
+    for (let i = 0; i < ring.length; i++) {
+      const a = geo.angles[i] + spin;
+      const rad = (a * Math.PI) / 180;
+      const x = Math.sin(rad) * geo.R;
+      const z = -geo.R * (1 - Math.cos(rad));
+      ring[i].style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px) rotateY(${a.toFixed(2)}deg)`;
+
+      const fromFront = Math.abs((((a + 180) % 360) + 360) % 360 - 180);
+      const t = clamp01((fromFront - FOCUS_ANGLE) / (180 - FOCUS_ANGLE));
+      const rear = fromFront > REAR_ANGLE;
+      const blur = Math.round(DEPTH_BLUR * (ring[i]._s || 1) * t);
+      const blurValue = `${blur}px`;
+      if (ring[i]._blurValue !== blurValue) {
+        ring[i]._blurValue = blurValue;
+        ring[i].style.setProperty('--blur', blurValue);
+        ring[i].classList.toggle('is-blur', blur > 0);
+      }
+      ring[i].classList.toggle('is-rear', rear);
+
+      const dimValue = (MAX_DIM * t).toFixed(2);
+      if (ring[i]._dimValue !== dimValue) {
+        ring[i]._dimValue = dimValue;
+        ring[i].style.setProperty('--dim', dimValue);
+        ring[i].style.setProperty('--rear-dim', dimValue);
+      }
+    }
+  }
+
+  function heroProgress() {
+    if (!heroStage) return 0;
+    return clamp01((scrollY - heroStageTop) / heroScrollRange);
+  }
+
+  function measureHeroProgress() {
+    if (!heroStage) return;
+    const rect = heroStage.getBoundingClientRect();
+    heroStageTop = rect.top + scrollY;
+    heroScrollRange = Math.max(1, rect.height - innerHeight);
+  }
+
+  function tick() {
+    goal = heroProgress() * SPIN_DEGREES;
+    spin += (goal - spin) * EASE;
+    if (Math.abs(goal - spin) < 0.03) spin = goal;
+    place();
+    if (spin !== goal) requestAnimationFrame(tick);
+    else running = false;
+  }
+
+  function onScroll() {
+    if (!running) {
+      running = true;
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function setup() {
+    measureHeroProgress();
+    if (!measure()) return;
+    spin = goal = still ? 0 : heroProgress() * SPIN_DEGREES;
+    place();
+  }
+
+  setup();
+  addEventListener('load', setup, { passive: true });
+  new ResizeObserver(() => {
+    measureHeroProgress();
+    if (measure()) place();
+  }).observe(stage);
+  if (!still) addEventListener('scroll', onScroll, { passive: true });
 })();

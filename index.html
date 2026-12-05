@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LAMBING: Learning AI for Medical Benefits, Innovation, and Nurturing Guidance</title>
   <link rel="icon" href="assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;600&family=JetBrains+Mono&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,15 +16,27 @@
 
   <nav aria-label="Primary navigation">
     <div class="nav-dock">
-      <a class="nav-brand" href="#home">LAMBING</a>
+      <a class="nav-brand" href="#home">
+        <svg class="nav-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <defs>
+            <linearGradient id="navMarkGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ff8a3d"/>
+              <stop offset="1" stop-color="#ff4a1c"/>
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="15" fill="url(#navMarkGradient)"/>
+          <path d="M24 37s-12-7.5-12-16a7 7 0 0 1 12-4.8 7 7 0 0 1 12 4.8c0 8.5-12 16-12 16Z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+          <path d="M14 24h6l3-5 4 10 3-5h4" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+        </svg>
+        <span>LAMBING</span>
+      </a>
       <div class="nav-menu">
-        <a href="#about">The Initiative</a>
-        <a href="#ai-hub">AI Health Hub</a>
-        <a href="#process">Responsible AI</a>
-        <a href="#how">How It Works</a>
-        <a href="#advantages">Clinical Impact</a>
+        <a href="#about">About us</a>
+        <a href="#process">AI safety</a>
+        <a href="#how">How it works</a>
+        <a href="#advantages">Benefits</a>
       </div>
-      <a class="nav-cta" href="#ai-hub">Explore Systems</a>
+      <a class="nav-cta" href="#ai-hub">Explore tools</a>
     </div>
   </nav>
 
@@ -31,6 +45,7 @@
     <div class="hero-stage" id="heroStage">
       <div class="hero-sticky">
         <section class="hero" id="home">
+          <div class="hero-particles" aria-hidden="true"></div>
           <div class="hero-copy">
             <h1><span>LAMBING+ Beyond</span> <span>Human Care.</span></h1>
             <p>An interactive guide to 10 verified healthcare AI systems.</p>
@@ -40,9 +55,11 @@
             </div>
           </div>
 
-          <!-- 3-phone showcase: each phone opens its R&D profile modal via data-sys -->
+          <!-- Phone ring: 10 phones on one circle (the first 3 are the front trio). Scrolling spins the ring.
+               Each phone opens its R&D profile modal via data-sys -->
           <div class="hero-phones" id="heroPhones">
-            <div class="hp left" data-sys="0" role="button" tabindex="0" aria-label="Open Aidoc R&amp;D profile">
+            <div class="hp-orbit" id="hpOrbit">
+            <div class="hp orbit left" data-sys="0" role="button" tabindex="0" aria-label="Open Aidoc R&amp;D profile">
               <div class="hp-screen hp-light"><div class="hp-ui">
                 <div class="hp-status"><span>9:41</span><span>●●●</span></div>
                 <div class="hp-title">Aidoc</div>
@@ -55,7 +72,7 @@
               </div></div>
             </div>
 
-            <div class="hp mid" data-sys="4" role="button" tabindex="0" aria-label="Open Heartflow R&amp;D profile">
+            <div class="hp orbit mid" data-sys="4" role="button" tabindex="0" aria-label="Open Heartflow R&amp;D profile">
               <div class="hp-screen hp-dark"><div class="hp-ui">
                 <div class="hp-status"><span>9:41</span><span>●●●</span></div>
                 <div class="hp-name">Heartflow<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg></div>
@@ -76,7 +93,7 @@
               </div></div>
             </div>
 
-            <div class="hp right" data-sys="9" role="button" tabindex="0" aria-label="Open Abridge R&amp;D profile">
+            <div class="hp orbit right" data-sys="9" role="button" tabindex="0" aria-label="Open Abridge R&amp;D profile">
               <div class="hp-screen hp-peach"><div class="hp-ui">
                 <div class="hp-status"><span>9:41</span><span>●●●</span></div>
                 <div class="hp-title">Abridge</div>
@@ -88,6 +105,148 @@
                 <div class="hp-rec">Very good</div>
               </div></div>
             </div>
+
+            <div class="hp orbit" data-sys="1" role="button" tabindex="0" aria-label="Open Lunit R&amp;D profile">
+              <div class="hp-screen hp-dark"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-name">Lunit<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 5v3h3v2h-3v3h-2v-3H8v-2h3V8z"/></svg></div>
+                <div class="hp-cap">Chest X-ray &amp; Mammogram Screening</div>
+                <svg class="hp-heart" viewBox="0 0 200 190" aria-hidden="true">
+                  <rect x="6" y="4" width="188" height="182" rx="16" fill="#1d1d1d"/>
+                  <path d="M92 40C70 38 44 70 40 112c-3 28 6 48 26 50 14 1 24-10 26-26z" fill="#2a2a2a" stroke="#555" stroke-width="2"/>
+                  <path d="M108 40c22-2 48 30 52 72 3 28-6 48-26 50-14 1-24-10-26-26z" fill="#2a2a2a" stroke="#555" stroke-width="2"/>
+                  <line x1="100" y1="26" x2="100" y2="166" stroke="#444" stroke-width="3"/>
+                  <circle cx="70" cy="92" r="14" fill="none" stroke="#ff5a1f" stroke-width="3"/>
+                  <circle cx="70" cy="92" r="5" fill="#ff5a1f"/>
+                </svg>
+                <div class="hp-well">Early cancer signs</div>
+                <div class="hp-stats">
+                  <div class="hp-stat"><small>Scan</small><br><b>X-ray</b></div>
+                  <div class="hp-stat"><small>Status</small><br><b>Flagged</b></div>
+                </div>
+                <div class="hp-dock"><i class="a"></i><i></i><i></i><i></i><i></i></div>
+              </div></div>
+            </div>
+
+            <div class="hp orbit" data-sys="2" role="button" tabindex="0" aria-label="Open Gleamer R&amp;D profile">
+              <div class="hp-screen hp-light"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-title">Gleamer</div>
+                <div class="hp-seg"><span class="on">BoneView</span><span>ChestView</span></div>
+                <div class="hp-day">Today's scans</div>
+                <div class="hp-card"><span class="hp-tag">X-RAY</span><h4>Possible wrist fracture</h4><small>Highlighted for review</small></div>
+                <div class="hp-card or"><span class="hp-tag w">LUNGCT</span><h4>Lung nodule check</h4><small>Ready for doctor review</small></div>
+                <div class="hp-note"><b>Radiologist review</b><p>The AI marks the area. The doctor confirms every finding.</p></div>
+                <div class="hp-dock"><i class="a"></i><i></i><i></i><i></i><i></i></div>
+              </div></div>
+            </div>
+
+            <div class="hp orbit" data-sys="3" role="button" tabindex="0" aria-label="Open Eko SENSORA R&amp;D profile">
+              <div class="hp-screen hp-peach"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-title">Eko SENSORA</div>
+                <div class="hp-big">Heart sound screening</div>
+                <div class="hp-q">Listening for rhythm changes and murmurs</div>
+                <div class="hp-note"><b>Heart rhythm</b><p>Checks for signs of atrial fibrillation while the digital stethoscope listens.</p></div>
+                <div class="hp-note"><b>Heart murmur</b><p>Flags a possible murmur so the doctor can look closer.</p></div>
+                <div class="hp-wave"></div>
+                <div class="hp-rec">Listening</div>
+              </div></div>
+            </div>
+
+            <div class="hp orbit" data-sys="5" role="button" tabindex="0" aria-label="Open Ultromics EchoGo R&amp;D profile">
+              <div class="hp-screen hp-dark"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-name">EchoGo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg></div>
+                <div class="hp-cap">Heart Ultrasound Analysis</div>
+                <svg class="hp-heart" viewBox="0 0 200 190" aria-hidden="true">
+                  <path d="M100 4L196 150Q100 196 4 150Z" fill="#1d1d1d" stroke="#333" stroke-width="2"/>
+                  <path d="M100 4V120" stroke="#444" stroke-width="2" stroke-dasharray="4 5"/>
+                  <ellipse cx="80" cy="96" rx="26" ry="38" fill="#ff5a1f" opacity="0.9"/>
+                  <ellipse cx="124" cy="104" rx="22" ry="32" fill="#f58a3c" opacity="0.75"/>
+                </svg>
+                <div class="hp-well">Heart function</div>
+                <svg viewBox="0 0 220 60" class="hp-chart" aria-hidden="true">
+                  <polyline points="0,38 30,34 60,40 90,26 120,32 150,20 180,28 220,16" fill="none" stroke="#f58a3c" stroke-width="2"/>
+                  <polyline points="0,50 220,50" stroke="#333" stroke-width="1"/>
+                </svg>
+                <div class="hp-stats">
+                  <div class="hp-stat"><small>Detects</small><br><b>HFpEF</b></div>
+                  <div class="hp-stat"><small>Detects</small><br><b>Amyloid</b></div>
+                </div>
+                <div class="hp-dock"><i class="a"></i><i></i><i></i><i></i><i></i></div>
+              </div></div>
+            </div>
+
+            <div class="hp orbit" data-sys="6" role="button" tabindex="0" aria-label="Open LumineticsCore R&amp;D profile">
+              <div class="hp-screen hp-light"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-title">LumineticsCore</div>
+                <div class="hp-seg"><span class="on">Left eye</span><span>Right eye</span></div>
+                <div class="hp-day">Diabetic eye screening</div>
+                <svg class="hp-heart" viewBox="0 0 200 190" aria-hidden="true">
+                  <circle cx="100" cy="95" r="86" fill="#1d1d1d"/>
+                  <circle cx="100" cy="95" r="76" fill="#e8580c"/>
+                  <path d="M132 95C112 80 90 52 74 40M132 95C110 100 88 128 70 150M132 95C118 92 96 94 60 96" fill="none" stroke="#a33c00" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="132" cy="95" r="15" fill="#f58a3c"/>
+                  <circle cx="78" cy="118" r="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+                </svg>
+                <div class="hp-card or"><span class="hp-tag w">RETINA</span><h4>Early signs check</h4><small>Result ready for review</small></div>
+                <div class="hp-note"><b>Next step</b><p>Higher-risk results are referred to an eye specialist.</p></div>
+                <div class="hp-dock"><i class="a"></i><i></i><i></i><i></i><i></i></div>
+              </div></div>
+            </div>
+
+            <div class="hp orbit" data-sys="7" role="button" tabindex="0" aria-label="Open Skin Analytics DERM R&amp;D profile">
+              <div class="hp-screen hp-peach"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-title">Skin Analytics</div>
+                <div class="hp-big">DERM skin check</div>
+                <div class="hp-q">Close-up photo of a mole or skin spot</div>
+                <svg class="hp-heart" viewBox="0 0 200 190" aria-hidden="true">
+                  <circle cx="100" cy="95" r="84" fill="#f6a56a"/>
+                  <circle cx="100" cy="95" r="62" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/>
+                  <path d="M100 52c26-4 50 14 46 40-3 26-30 44-54 36-24-8-34-34-20-54 6-12 16-20 28-22z" fill="#7c1e02"/>
+                  <circle cx="112" cy="84" r="6" fill="#a33c00"/>
+                </svg>
+                <div class="hp-note"><b>Assessment</b><p>Flags spots that may be skin cancer and helps prioritize urgent specialist care.</p></div>
+                <div class="hp-rec">Specialist review</div>
+              </div></div>
+            </div>
+
+            <div class="hp orbit" data-sys="8" role="button" tabindex="0" aria-label="Open Ibex AI R&amp;D profile">
+              <div class="hp-screen hp-light"><div class="hp-ui">
+                <div class="hp-status"><span>9:41</span><span>●●●</span></div>
+                <div class="hp-title">Ibex AI</div>
+                <div class="hp-seg"><span class="on">Breast</span><span>Prostate</span></div>
+                <div class="hp-day">Digital biopsy slides</div>
+                <svg class="hp-heart" viewBox="0 0 200 190" aria-hidden="true">
+                  <rect x="6" y="6" width="188" height="178" rx="14" fill="#fff" stroke="#e8e8e8" stroke-width="2"/>
+                  <circle cx="40" cy="44" r="10" fill="#f58a3c" opacity="0.9"/>
+                  <circle cx="72" cy="36" r="7" fill="#f58a3c" opacity="0.6"/>
+                  <circle cx="104" cy="48" r="11" fill="#f58a3c" opacity="0.95"/>
+                  <circle cx="140" cy="40" r="8" fill="#f58a3c" opacity="0.7"/>
+                  <circle cx="166" cy="60" r="9" fill="#f58a3c" opacity="0.8"/>
+                  <circle cx="52" cy="80" r="8" fill="#f58a3c" opacity="0.7"/>
+                  <circle cx="88" cy="86" r="12" fill="#f58a3c" opacity="1"/>
+                  <circle cx="122" cy="82" r="9" fill="#f58a3c" opacity="0.75"/>
+                  <circle cx="154" cy="96" r="11" fill="#f58a3c" opacity="0.9"/>
+                  <circle cx="36" cy="118" r="10" fill="#f58a3c" opacity="0.85"/>
+                  <circle cx="70" cy="126" r="8" fill="#f58a3c" opacity="0.65"/>
+                  <circle cx="106" cy="124" r="10" fill="#f58a3c" opacity="0.9"/>
+                  <circle cx="140" cy="134" r="12" fill="#f58a3c" opacity="1"/>
+                  <circle cx="168" cy="128" r="8" fill="#f58a3c" opacity="0.6"/>
+                  <circle cx="58" cy="158" r="9" fill="#f58a3c" opacity="0.75"/>
+                  <circle cx="98" cy="162" r="8" fill="#f58a3c" opacity="0.65"/>
+                  <circle cx="132" cy="160" r="9" fill="#f58a3c" opacity="0.8"/>
+                  <circle cx="106" cy="124" r="30" fill="none" stroke="#ff5a1f" stroke-width="3" stroke-dasharray="6 5"/>
+                </svg>
+                <div class="hp-card"><span class="hp-tag">PATHOLOGY</span><h4>Areas marked on slide</h4><small>For the pathologist</small></div>
+                <div class="hp-note"><b>Pathologist decides</b><p>The AI highlights regions to check. A pathologist makes the final call.</p></div>
+                <div class="hp-dock"><i class="a"></i><i></i><i></i><i></i><i></i></div>
+              </div></div>
+            </div>
+          </div>
           </div>
         </section>
 
@@ -124,7 +283,7 @@
         <div class="hub-field" id="hubField" aria-label="10 researched medical AI systems"></div>
         <div class="fly-t">
           <h2>Explore all ten<br>clinical AI<br>platforms</h2>
-          <p>Hover any system to preview its role, or click to read its complete R&amp;D profile.</p>
+          <p>Select any system to preview its role and read its complete R&amp;D profile.</p>
         </div>
       </div>
     </section>
@@ -161,6 +320,20 @@
             </g>
           </g>
         </svg>
+        <div class="process-highlights" aria-label="How healthcare AI supports care">
+          <article>
+            <h3>Quicker checks</h3>
+            <p>AI can flag patterns in scans so care teams know what to review first.</p>
+          </article>
+          <article>
+            <h3>More time for patients</h3>
+            <p>Draft notes and routine checks can give doctors more time to listen.</p>
+          </article>
+          <article>
+            <h3>Doctors make the call</h3>
+            <p>A qualified clinician checks AI suggestions and decides what care is needed.</p>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -270,7 +443,7 @@
 
           <div class="adv-viewer" id="advViewer" aria-live="polite">
             <figure class="adv-photo">
-              <img class="adv-pic" src="assets/images/adv-urgent-photo.jpg" alt="A tablet, stethoscope, and blood pressure equipment on a medical workstation">
+              <img class="adv-pic" src="assets/images/adv-urgent-photo.jpg" alt="A tablet, stethoscope, and blood pressure equipment on a medical workstation" loading="lazy" decoding="async">
               <figcaption class="adv-photo-credit">
                 <a href="https://i.pinimg.com/736x/fa/6a/63/fa6a6383b56b8de7c374b3b665b88eff.jpg" target="_blank" rel="noopener noreferrer">Pinterest-hosted image · original source/photographer unknown</a>
               </figcaption>
@@ -287,9 +460,30 @@
 
   </main>
 
-  <footer>
-    <p class="big" aria-hidden="true">lambing</p>
-    <p>LAMBING · CC 100 Final Project · Educational medical AI literacy only. It does not replace professional medical advice.</p>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-main">
+        <a class="footer-brand" href="#home" aria-label="LAMBING, back to top">
+          <svg class="footer-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <defs>
+              <linearGradient id="footerMarkGradient" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff8a3d"/>
+                <stop offset="1" stop-color="#ff4a1c"/>
+              </linearGradient>
+            </defs>
+            <rect width="48" height="48" rx="15" fill="url(#footerMarkGradient)"/>
+            <path d="M24 37s-12-7.5-12-16a7 7 0 0 1 12-4.8 7 7 0 0 1 12 4.8c0 8.5-12 16-12 16Z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+            <path d="M14 24h6l3-5 4 10 3-5h4" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+          </svg>
+          <span>LAMBING</span>
+        </a>
+        <p class="footer-description">Learning AI for Medical Benefits, Innovation &amp; Nurturing Guidance.</p>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-credit">CC 100 <span aria-hidden="true">·</span> Final Project</p>
+        <p class="footer-disclaimer">Educational medical AI literacy only. It does not replace professional medical advice.</p>
+      </div>
+    </div>
   </footer>
 
   <!-- Full R&D Research Modal for Constellation Cards -->
@@ -306,7 +500,7 @@
     </div>
   </dialog>
 
-  <script src="js/main.js"></script>
   <script src="js/chatbot.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
